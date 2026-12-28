@@ -1,3 +1,6 @@
+> **This is smart-mcp**, a fork built to run beside ROTEX. Start with [SMART-MCP.md](SMART-MCP.md).
+> The rest of this page is the upstream README, and its install commands install the upstream server.
+
 # Roblox Studio MCP
 
 Connect your coding agent directly to Roblox Studio. It can edit places, run Luau

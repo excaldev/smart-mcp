@@ -25,6 +25,8 @@ export interface ServerConfig {
   name: string;
   version: string;
   tools: ToolDefinition[];
+  instructions?: string;
+  toolGuide?: string;
   /** Agent presentation is local to the stdio connection, never the shared broker. */
   compact?: boolean;
   deferTools?: boolean;

@@ -1,0 +1,32 @@
+{
+  "name": "smart-mcp",
+  "version": "3.7.0",
+  "private": true,
+  "description": "Roblox Studio control for AI agents, built to run beside ROTEX",
+  "main": "dist/index.js",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "smart-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsup"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/excaldev/smart-mcp.git"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "express": "^4.18.2",
+    "node-fetch": "^3.3.2",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "@chrrxs/robloxstudio-mcp-core": "*"
+  }
+}

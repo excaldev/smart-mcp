@@ -27,6 +27,10 @@ export interface McpRuntimeConfig {
   name: string;
   version: string;
   tools: ToolDefinition[];
+  /** Edition guidance appended to the shared server instructions. */
+  instructions?: string;
+  /** Replaces the default robloxstudio://tool-guides text. */
+  toolGuide?: string;
 }
 
 export interface McpRuntimeOptions {
@@ -437,11 +441,12 @@ function buildToolServer(options: McpRuntimeOptions, catalog: ReturnType<typeof 
     name: options.config.name,
     version: options.config.version,
   }, {
-    instructions: serverInstructions(definitions) + (deferred.size
+    instructions: serverInstructions(definitions) +
+      (options.config.instructions ? ` ${options.config.instructions}` : '') + (deferred.size
       ? ' For specialized tools, call load_tool with a listed name, then call the newly available tool.'
       : ''),
   });
-  registerResourceHandlers(server);
+  registerResourceHandlers(server, options.config.toolGuide);
 
   function register(definition: ToolDefinition) {
     const { config, compactTool } = catalog.get(definition);

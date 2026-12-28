@@ -10,7 +10,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w packages/core && npm run build -w packages/robloxstudio-mcp && npm run build -w packages/robloxstudio-mcp-inspector",
+    "build": "npm run build -w packages/core && npm run build -w packages/robloxstudio-mcp && npm run build -w packages/robloxstudio-mcp-inspector && npm run build -w packages/smart-mcp",
     "compile:plugin": "npm --prefix studio-plugin run build",
     "build:plugin": "npm run compile:plugin && node scripts/build-plugin.mjs",
     "build:plugin:artifact": "npm run compile:plugin && node scripts/build-plugin.mjs --build-only",
@@ -22,6 +22,7 @@
     "clean": "npm exec --workspaces -- npx rimraf dist",
     "dev": "npm run build -w packages/core && tsx packages/robloxstudio-mcp/src/index.ts",
     "dev:inspector": "npm run build -w packages/core && tsx packages/robloxstudio-mcp-inspector/src/index.ts",
+    "start:smart": "node packages/smart-mcp/dist/index.js",
     "start": "node packages/robloxstudio-mcp/dist/index.js",
     "start:inspector": "node packages/robloxstudio-mcp-inspector/dist/index.js",
     "lint": "eslint packages/*/src/**/*.ts",

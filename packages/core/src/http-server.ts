@@ -48,6 +48,8 @@ interface StreamableHttpConfig {
   name: string;
   version: string;
   tools: ToolDefinition[];
+  instructions?: string;
+  toolGuide?: string;
 }
 
 // Explicit wire endpoints: public tool names do not always match Studio handlers.

@@ -149,7 +149,7 @@ Use get_roblox_docs for official engine and Luau reference pages. Use get_roblox
 `;
 
 /** Official Roblox reference templates shared by the HTTP and stdio servers. */
-export function registerResourceHandlers(server: McpServer): void {
+export function registerResourceHandlers(server: McpServer, toolGuide = TOOL_GUIDE_MARKDOWN): void {
   server.registerResource(
     'Roblox Studio MCP tool guide',
     TOOL_GUIDE_URI,
@@ -161,7 +161,7 @@ export function registerResourceHandlers(server: McpServer): void {
       contents: [{
         uri: resourceUrl.href,
         mimeType: 'text/markdown',
-        text: TOOL_GUIDE_MARKDOWN,
+        text: toolGuide,
       }],
     }),
   );
