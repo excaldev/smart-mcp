@@ -48,8 +48,27 @@ const SOURCE_PROPERTY = /^(?:Linked)?Source\b/iu;
 // match, so the plugin also compares sources before and after the code runs.
 const SOURCE_WRITE = new RegExp([
   String.raw`(?:\.\s*(?:Linked)?Source|\[\s*(["'])(?:Linked)?Source\1\s*\])\s*(?:\.\.)?=(?!=)`,
-  String.raw`\b(?:UpdateSourceAsync|EditTextAsync)\b`,
+  String.raw`[.:]\s*(?:UpdateSourceAsync|EditTextAsync)\b`,
+  String.raw`\[\s*(["'])(?:UpdateSourceAsync|EditTextAsync)\2\s*\]`,
 ].join('|'), 'u');
+
+// Luau comments, then strings. A backtick string can hold code, so it is matched whole and kept.
+const COMMENT_OR_STRING = new RegExp([
+  String.raw`(--(?:\[(=*)\[[\s\S]*?(?:\]\2\]|$)|[^\n]*))`,
+  String.raw`\[(=*)\[[\s\S]*?(?:\]\3\]|$)`,
+  String.raw`(["'])(?:\\(?:z\s*|\r\n|[\s\S])|(?!\4)[^\\\n])*\4`,
+  '`(?:\\\\[\\s\\S]|[^`\\\\])*`',
+].join('|'), 'gu');
+
+const NAME_STRING = /^["'](?:(?:Linked)?Source|UpdateSourceAsync|EditTextAsync)["']$/u;
+
+/** Whether the code itself writes source, not a comment or a string that mentions it. */
+function writesSource(code: string): boolean {
+  return SOURCE_WRITE.test(code.replace(COMMENT_OR_STRING, (text, comment?: string) => {
+    if (comment !== undefined) return ' ';
+    return text.startsWith('`') || NAME_STRING.test(text) ? text : '""';
+  }));
+}
 
 interface SourceCheck {
   /** Set when the code ran in a playtest, whose changes are discarded. */
@@ -78,7 +97,7 @@ export class SmartStudioTools extends RobloxStudioTools {
     if (endpoint !== '/api/execute-luau') return super._callSingle(endpoint, data, ...rest);
 
     const { code } = data as { code: string };
-    if (SOURCE_WRITE.test(code)) {
+    if (writesSource(code)) {
       throw new Error(`execute_luau does not write script source; the code was not run. ${USE_ROTEX}`);
     }
     const response = await super._callSingle(endpoint, { code, check_source: true }, ...rest) as Record<string, unknown>;

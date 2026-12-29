@@ -58,6 +58,14 @@ describe('script source guard in the server', () => {
     's.LinkedSource = "rbxassetid://1"',
     'game:GetService("ScriptEditorService"):UpdateSourceAsync(s, function() return "x" end)',
     'doc:EditTextAsync("x", 1, 1, 1, 1)',
+    'ses["UpdateSourceAsync"](ses, s, f)',
+    's.Source --[[ hidden ]] = "x"',
+    'print("--") s.Source = "x"',
+    'print("\\"") s.Source = "x"',
+    'print("a\\z\n  b") s.Source = "x"',
+    '--[==[ ]] ]==] s.Source = "x"',
+    '-- note\ns.Source = "x"',
+    'print(`{ses:UpdateSourceAsync(s, f)}`)',
   ])('execute_luau refuses %s without running it', async (code) => {
     const { tools, send } = setup(SmartStudioTools);
     await expect(tools.executeLuau(code)).rejects.toThrow('was not run');
@@ -69,6 +77,11 @@ describe('script source guard in the server', () => {
     'if s.Source == "" then return 1 end',
     'return { Source = 1 }',
     'x.SourceAssetId = 1',
+    'return 1 -- not UpdateSourceAsync, nor s.Source = "x"',
+    '--[[ ses:UpdateSourceAsync(s, f)\ns.Source = "x" ]] return 1',
+    'print("UpdateSourceAsync")',
+    "print('use doc:EditTextAsync() or s.Source = 1')",
+    'print([=[ s.Source = "x" ]] ]=])',
   ])('execute_luau runs %s', async (code) => {
     const { tools, send } = setup(SmartStudioTools, { success: true, sourceCheck: { total: 0, changes: [] } });
     expect(text(await tools.executeLuau(code))).toEqual({ success: true });
