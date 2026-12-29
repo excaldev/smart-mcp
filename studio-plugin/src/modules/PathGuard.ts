@@ -88,6 +88,7 @@ const ENDPOINT_PATHS: Record<string, PathExtractor[]> = {
 	"/api/find-and-replace-in-scripts": [pathField("path", dryRunIsRead)],
 	"/api/insert-asset": [pathField("parentPath", "write")],
 	"/api/import-rbxm": [pathField("parent_path", "write")],
+	"/api/import-rbxm-without-scripts": [pathField("parent_path", "write")],
 };
 
 function describe(report: AmbiguousPathReport): string {

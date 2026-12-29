@@ -21,6 +21,7 @@ import MicroProfilerHandlers from "./handlers/MicroProfilerHandlers";
 import GenerateModelHandlers from "./handlers/GenerateModelHandlers";
 import EvalRuntimeHandlers from "./handlers/EvalRuntimeHandlers";
 import SimulationHandlers from "./handlers/SimulationHandlers";
+import SourceGuardHandlers from "./handlers/SourceGuardHandlers";
 import ClientBroker from "./ClientBroker";
 import ServerUrlSettings from "./ServerUrlSettings";
 import PluginSession from "./PluginSession";
@@ -68,7 +69,7 @@ const routeMap: Record<string, Handler> = {
 	"/api/get-selection": MetadataHandlers.getSelection,
 	"/api/set-selection": MetadataHandlers.setSelection,
 	"/api/focus-viewport": MetadataHandlers.focusViewport,
-	"/api/execute-luau": MetadataHandlers.executeLuau,
+	"/api/execute-luau": SourceGuardHandlers.executeLuau,
 	"/api/eval-runtime": EvalRuntimeHandlers.evalRuntime,
 
 	"/api/start-playtest": TestHandlers.startPlaytest,
@@ -102,6 +103,7 @@ const routeMap: Record<string, Handler> = {
 
 	"/api/export-rbxm": SerializationHandlers.exportRbxm,
 	"/api/import-rbxm": SerializationHandlers.importRbxm,
+	"/api/import-rbxm-without-scripts": SerializationHandlers.importRbxmWithoutScripts,
 
 	"/api/get-memory-breakdown": MemoryHandlers.getMemoryBreakdown,
 	"/api/get-scene-analysis": SceneAnalysisHandlers.getSceneAnalysis,

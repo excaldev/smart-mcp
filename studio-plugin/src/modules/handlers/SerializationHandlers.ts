@@ -1,6 +1,7 @@
 import PeerRole from "../PeerRole";
 import Utils from "../Utils";
 import Recording from "../Recording";
+import { scanForbiddenImportedInstances } from "../AssetSanitizationPolicy";
 
 // SerializationService:SerializeInstancesAsync / DeserializeInstancesAsync were
 // added in engine v668 and are PluginSecurity. They are not in @rbxts/types yet,
@@ -71,7 +72,9 @@ function exportRbxm(requestData: Record<string, unknown>): unknown {
 	};
 }
 
-function importRbxm(requestData: Record<string, unknown>): unknown {
+const MAX_REPORTED_SCRIPTS = 20;
+
+function importInstances(requestData: Record<string, unknown>, refuseScripts: boolean): unknown {
 	const b64 = requestData.base64 as string | undefined;
 	const parentPath = requestData.parent_path as string | undefined;
 	const sourceLabel = (requestData.source_label as string | undefined) ?? "unknown";
@@ -108,6 +111,24 @@ function importRbxm(requestData: Record<string, unknown>): unknown {
 		return { error: `DeserializeInstancesAsync failed: ${tostring(deserResult)}` };
 	}
 	const deserialized = deserResult as Instance[];
+
+	if (refuseScripts) {
+		const scripts: string[] = [];
+		let scriptCount = 0;
+		for (const root of deserialized) {
+			for (const found of scanForbiddenImportedInstances(root).scripts) {
+				scriptCount++;
+				if (scripts.size() < MAX_REPORTED_SCRIPTS) scripts.push((found as Instance).GetFullName());
+			}
+		}
+		if (scriptCount > 0) {
+			for (const root of deserialized) pcall(() => root.Destroy());
+			return {
+				error: `The file contains ${scriptCount} script(s); nothing was imported. Import it without scripts and create them with ROTEX edit_script.`,
+				scripts,
+			};
+		}
+	}
 
 	// All-or-nothing parenting. Track every instance we've attached and roll back
 	// (unparent + Destroy) if any later one fails - partial imports leave the DM
@@ -166,7 +187,16 @@ function importRbxm(requestData: Record<string, unknown>): unknown {
 	};
 }
 
+function importRbxm(requestData: Record<string, unknown>): unknown {
+	return importInstances(requestData, false);
+}
+
+function importRbxmWithoutScripts(requestData: Record<string, unknown>): unknown {
+	return importInstances(requestData, true);
+}
+
 export = {
 	exportRbxm,
 	importRbxm,
+	importRbxmWithoutScripts,
 };

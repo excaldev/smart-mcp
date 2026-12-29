@@ -64,6 +64,7 @@ describe('HTTP security', () => {
       '/api/set-properties',
       '/api/set-script-source',
       '/api/import-rbxm',
+      '/api/import-rbxm-without-scripts',
       '/api/unknown-operation',
     ])('rejects Inspector endpoint %s before dispatch', async (endpoint) => {
       const app = createHttpServer(tools, bridge, new Set(getReadOnlyTools().map(tool => tool.name)),
