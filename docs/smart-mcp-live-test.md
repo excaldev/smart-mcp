@@ -1,6 +1,7 @@
 # smart-mcp: first live test
 
-**Not run yet.** About 15 minutes. It checks that smart-mcp works in a real
+**Run on 2026-12-29: all 13 checks passed** (Studio 0.751, smart-mcp 3.7.0,
+Windows). See [Results](#results). About 15 minutes. It checks that smart-mcp works in a real
 Studio beside ROTEX, not how fast or how good it is.
 
 ## Needs your OK first
@@ -65,3 +66,21 @@ script, so time it again on a copy of a large game before relying on it there.
 2. To remove the plugin, delete `MCPPlugin.rbxmx` from the Plugins folder.
 
 Stop at the first failure and keep the Output window text and server log.
+
+## Results
+
+2026-12-29, one unpublished Baseplate, ROTEX connected to the same place.
+All 13 checks passed. Undo in check 3 was run through `ChangeHistoryService`,
+not by pressing Ctrl+Z.
+
+- **First launch timed out.** Studio took about 100 seconds to open the place,
+  so `manage_instance` launch with a 100 second limit gave up and closed it. The
+  second launch connected within 30 seconds. Allow several minutes for a first
+  launch, with `wait_for_connection: false`.
+- **ROTEX lags after a create.** `read_script` and `edit_script` failed straight
+  after `edit_script` created the first script in an empty service. The next
+  try, about 10 seconds later, worked. This is in ROTEX, not smart-mcp.
+- **`execute_luau` took about 0.1 seconds** with the source comparison on. A
+  Baseplate has almost no scripts, so large games are still untimed.
+- Use `C:/...` paths for `export_rbxm`. A Git Bash path such as `/c/Users/...`
+  creates a `C:\c` folder.

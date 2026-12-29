@@ -4,8 +4,9 @@ Roblox Studio control for AI agents, built to run beside ROTEX. A fork of
 [Chrrxs/robloxstudio-mcp](https://github.com/Chrrxs/robloxstudio-mcp) (MIT),
 itself based on [boshyxd/robloxstudio-mcp](https://github.com/boshyxd/robloxstudio-mcp).
 
-**Status:** offline tests only. Not yet benchmarked, and not yet tried in a live
-Studio session; see the [first live test](docs/smart-mcp-live-test.md).
+**Status:** offline tests pass, and so did the
+[first live test](docs/smart-mcp-live-test.md) on a Baseplate. Not yet
+benchmarked or timed on a large game.
 
 ## Who does what
 
