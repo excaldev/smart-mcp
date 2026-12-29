@@ -1838,7 +1838,7 @@ export class RobloxStudioTools {
   }
 
   // Resolve an optional Studio process plus role to one exact Peer and dispatch.
-  private async _callSingle(
+  protected async _callSingle(
     endpoint: string,
     data: unknown,
     target: string | TargetChoice | undefined,

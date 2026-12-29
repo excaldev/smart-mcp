@@ -1,6 +1,7 @@
 import {
   RobloxStudioMCPServer,
   SMART_INSTRUCTIONS,
+  SmartStudioTools,
   createPluginInstaller,
   getSmartTools,
   smartToolGuide,
@@ -25,6 +26,7 @@ if (process.argv.includes('--install-plugin')) {
     tools: getSmartTools(),
     instructions: SMART_INSTRUCTIONS,
     toolGuide: smartToolGuide(),
+    createTools: (bridge) => new SmartStudioTools(bridge),
     compact: process.argv.includes('--compact'),
     deferTools: process.argv.includes('--defer-tools'),
     installStudioPlugin: process.argv.includes('--auto-install-plugin')

@@ -395,6 +395,7 @@ describe('Studio path guard', () => {
     ['/api/find-and-replace-in-scripts', { path: 'game.Workspace.Twin' }, 'path'],
     ['/api/insert-asset', { parentPath: 'game.Workspace.Twin' }, 'parentPath'],
     ['/api/import-rbxm', { parent_path: 'game.Workspace.Twin' }, 'parent_path'],
+    ['/api/import-rbxm-without-scripts', { parent_path: 'game.Workspace.Twin' }, 'parent_path'],
   ])('refuses %s via an ambiguous write path without running the handler (case %#)', async (endpoint, data, field) => {
     const { guard } = await loadGuard();
     const handler = jest.fn(() => ({ success: true }));

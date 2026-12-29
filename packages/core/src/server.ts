@@ -27,6 +27,8 @@ export interface ServerConfig {
   tools: ToolDefinition[];
   instructions?: string;
   toolGuide?: string;
+  /** Builds the tool implementation; defaults to RobloxStudioTools. */
+  createTools?: (bridge: BridgeService) => RobloxStudioTools;
   /** Agent presentation is local to the stdio connection, never the shared broker. */
   compact?: boolean;
   deferTools?: boolean;
@@ -49,7 +51,11 @@ export class RobloxStudioMCPServer {
     this.allowedToolNames = new Set(config.tools.map(t => t.name));
 
     this.bridge = new BridgeService();
-    this.tools = new RobloxStudioTools(this.bridge);
+    this.tools = this.createTools(this.bridge);
+  }
+
+  private createTools(bridge: BridgeService): RobloxStudioTools {
+    return this.config.createTools?.(bridge) ?? new RobloxStudioTools(bridge);
   }
 
   async run() {
@@ -140,7 +146,7 @@ export class RobloxStudioMCPServer {
       const proxyBridge = new ProxyBridgeService(ownerUrl, auth.token);
       await proxyBridge.waitForInitialRefresh();
       this.bridge = proxyBridge;
-      this.tools = new RobloxStudioTools(this.bridge);
+      this.tools = this.createTools(this.bridge);
       console.error(`Port ${basePort} in use - entering proxy mode (forwarding to localhost:${basePort})`);
       const primaryVersion = proxyBridge.getPrimaryVersion();
       if (primaryVersion !== undefined && primaryVersion !== this.config.version) {
@@ -170,7 +176,7 @@ export class RobloxStudioMCPServer {
         promoting = true;
         let promoted = false;
         const candidateBridge = new BridgeService();
-        const candidateTools = new RobloxStudioTools(candidateBridge);
+        const candidateTools = this.createTools(candidateBridge);
         const candidateApp = createHttpServer(candidateTools, candidateBridge, this.allowedToolNames, this.config, security, lifetime);
         try {
           const result = await this.bindPrimaryPort(candidateApp, host, basePort, ownerUrl, auth.token, false);

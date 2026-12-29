@@ -4,8 +4,9 @@ Roblox Studio control for AI agents, built to run beside ROTEX. A fork of
 [Chrrxs/robloxstudio-mcp](https://github.com/Chrrxs/robloxstudio-mcp) (MIT),
 itself based on [boshyxd/robloxstudio-mcp](https://github.com/boshyxd/robloxstudio-mcp).
 
-**Status:** repository set up. Not yet benchmarked, and not yet tried in a live
-Studio session.
+**Status:** offline tests pass, and so did the
+[first live test](docs/smart-mcp-live-test.md) on a Baseplate. Not yet
+benchmarked or timed on a large game.
 
 ## Who does what
 
@@ -25,21 +26,46 @@ Removed from the upstream tool set:
 Removed tools are neither listed nor callable, over stdio or HTTP. The server's
 instructions and tool guide point to ROTEX instead.
 
-**Known gap:** `execute_luau`, `set_properties` and `import_rbxm` can still
-change script source without ROTEX validating it. Agents are told not to;
-nothing enforces it.
+**Script source guard.** Three remaining tools could write script source without
+ROTEX validating it. smart-mcp now handles each one, over stdio and HTTP:
+
+| Tool | What happens |
+|---|---|
+| `set_properties` | Refuses `Source` and `LinkedSource`. Nothing is written. |
+| `import_rbxm` | The plugin loads the file detached and refuses it if it holds any script, at any depth. Nothing is imported. |
+| `execute_luau` | Refuses code that plainly writes source (`.Source =`, `["Source"] =`, `UpdateSourceAsync`, `EditTextAsync`). Otherwise the plugin compares every script before and after the code runs, and the result names any that changed. |
+
+**Known gap:** `execute_luau` runs arbitrary code, so its check is not a lock.
+
+- Source written in a way the text check misses is reported, not prevented or undone.
+- A write made after the code returns (`task.delay`, an event handler) is not reported.
+- An edit by you or ROTEX during the call is reported as if the code made it.
+- Scripts Roblox does not let the plugin read are skipped.
+- Playtests are not compared, because their changes are discarded.
+
+Two routes are not checked: `generate_model` output, and a `PackageLink` in an
+imported file, which can bring in scripts when the package updates. Another MCP
+server on the same port, such as the upstream edition, is not guarded either.
+
+Creating, moving, renaming and deleting script instances is still allowed.
 
 ## Where the changes live
 
 | Path | Purpose |
 |---|---|
-| `packages/core/src/tools/smart-profile.ts` | Every tool and guidance difference |
+| `packages/core/src/tools/smart-profile.ts` | Every tool and guidance difference, and the server half of the source guard |
+| `studio-plugin/src/modules/SourceWatch.ts`, `handlers/SourceGuardHandlers.ts` | Compare script source before and after `execute_luau` |
 | `packages/core/src/__tests__/smart-profile.test.ts` | Checks the removed tools stay hidden and refused |
+| `packages/core/src/__tests__/smart-source-guard.test.ts` | Checks the source guard, and that upstream requests are unchanged |
 | `packages/smart-mcp/` | The server entry point |
 
-The core only gained two optional settings, `instructions` and `toolGuide`. The
-upstream editions still build from this repository unchanged, so they can serve
-as the baseline.
+The core gained three optional settings: `instructions`, `toolGuide` and
+`createTools`. The plugin gained one endpoint and one request flag that only
+smart-mcp uses. The upstream editions send the same requests as before, so they
+can serve as the baseline.
+
+Use the plugin built from this checkout. With upstream's own plugin,
+`import_rbxm` fails and `execute_luau` results say source was not checked.
 
 ## Build and run
 
