@@ -1,6 +1,7 @@
 import {
   RobloxStudioMCPServer,
   SMART_INSTRUCTIONS,
+  SMART_TOOL_HANDLERS,
   SmartStudioTools,
   createPluginInstaller,
   getSmartTools,
@@ -24,6 +25,7 @@ if (process.argv.includes('--install-plugin')) {
     name: 'smart-mcp',
     version,
     tools: getSmartTools(),
+    toolHandlers: SMART_TOOL_HANDLERS,
     instructions: SMART_INSTRUCTIONS,
     toolGuide: smartToolGuide(),
     createTools: (bridge) => new SmartStudioTools(bridge),

@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, jest, test } from '@jest/globals';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
-import { createToolServer } from '../mcp-runtime.js';
+import { createToolServer, publicToolDefinition } from '../mcp-runtime.js';
 import { TOOL_GUIDE_URI } from '../mcp-compat.js';
 import { getAllTools } from '../tools/definitions.js';
 import type { RobloxStudioTools } from '../tools/index.js';
+import { ROTEX_TOOLS } from '../tools/rotex-link.js';
 import {
-  ACCOUNT_TOOLS, ROTEX_OWNED_TOOLS, SMART_INSTRUCTIONS, getSmartTools, smartToolGuide,
+  ACCOUNT_TOOLS, ROTEX_OWNED_TOOLS, SMART_INSTRUCTIONS, SMART_TOOL_HANDLERS, getSmartTools, smartToolGuide,
 } from '../tools/smart-profile.js';
 
 const excluded = [...ROTEX_OWNED_TOOLS, ...ACCOUNT_TOOLS];
@@ -16,7 +17,19 @@ describe('smart-mcp profile', () => {
     const upstream = getAllTools().map((tool) => tool.name);
     expect(upstream).toEqual(expect.arrayContaining(excluded));
     expect(getSmartTools().map((tool) => tool.name))
-      .toEqual(upstream.filter((name) => !(excluded as string[]).includes(name)));
+      .toEqual([
+        ...upstream.filter((name) => !(excluded as string[]).includes(name)),
+        ...ROTEX_TOOLS.map((tool) => tool.name),
+      ]);
+  });
+
+  test('every script tool has a handler, a new name and text that survives the catalog limits', () => {
+    const upstream = getAllTools().map((tool) => tool.name);
+    for (const tool of ROTEX_TOOLS) {
+      expect(SMART_TOOL_HANDLERS[tool.name]).toBeDefined();
+      expect(upstream).not.toContain(tool.name);
+      expect(JSON.stringify(publicToolDefinition(tool))).not.toContain('…');
+    }
   });
 
   test('leaves the upstream definitions untouched', () => {
