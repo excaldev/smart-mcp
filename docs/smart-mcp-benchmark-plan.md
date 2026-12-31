@@ -1,6 +1,6 @@
 # smart-mcp: benchmark plan
 
-**Status: built, not run.** How to use it: [benchmarks/README.md](../benchmarks/README.md).
+**Status: built, and the pilot is done. The 36 counted runs have not started.** How to use it: [benchmarks/README.md](../benchmarks/README.md).
 
 ## Question
 
@@ -97,6 +97,27 @@ The pilot must settle these before the other runs are worth paying for:
 
 Pilot runs are not counted in the result.
 
+### Pilot results (2026-12-31)
+
+Not counted. One run each, so the costs are not a comparison.
+
+| Task | Server | Passed | Cost | Tool calls | Result size (chars) | Seconds |
+|---|---|---|---|---|---|---|
+| 1, double charge | original | yes | $0.183 | 21 | 45,701 | 85 |
+| 1, double charge | smart-mcp | yes | $0.170 | 24 | 31,246 | 199 |
+| 4, obby | original | yes | $0.027 | 2 | 1,212 | 8 |
+| 4, obby | smart-mcp | yes | $0.028 | 2 | 1,216 | 9 |
+
+- **Usage:** $0.41 in total.
+- **Tool loading:** Claude Code loaded tools on demand. The first request was
+  about 5,000 tokens for both servers, so the startup saving mostly disappears.
+- **ROTEX:** needs Connect for every fresh copy. The places are unpublished, and
+  ROTEX does not remember those.
+- **Slow playtests:** starting and stopping the playtest timed out in the
+  smart-mcp run, and stopping it timed out in the original's. The agents spent
+  extra calls waiting. Both servers use the same playtest tool, so this is noise.
+  Do the counted runs with other heavy programs closed.
+
 ## Reading the result
 
 - Compare the middle (median) run for each task, and show all runs, not only
@@ -133,6 +154,6 @@ is run again on both servers.
 ## Needs approval
 
 - [x] Building steps 1 and 2.
-- [ ] The pilot: it uses the Claude plan's allowance and takes over Studio while
+- [x] The pilot: it uses the Claude plan's allowance and takes over Studio while
       it runs.
 - [ ] The 36 runs, once the pilot shows what they use.
