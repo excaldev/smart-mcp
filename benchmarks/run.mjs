@@ -48,7 +48,7 @@ async function connectRotex(studio) {
   let asked = false;
   let last;
   let scripts = 0;
-  for (const deadline = Date.now() + 900_000; Date.now() < deadline; await delay(3000)) {
+  for (const deadline = Date.now() + 4 * 3_600_000; Date.now() < deadline; await delay(3000)) {
     const found = await studio.call('studio_sessions').catch((error) => ({ error: error.message }));
     last = found.error ?? found.next;
     const sessions = found.sessions ?? [];
@@ -63,7 +63,7 @@ async function connectRotex(studio) {
       asked = true;
     }
   }
-  throw new Error(`ROTEX was not ready within 15 minutes. It last said: ${last}`);
+  throw new Error(`ROTEX was not ready within 4 hours. It last said: ${last}`);
 }
 
 function runAgent({ server, prompt, tools, logFile, agent }) {
