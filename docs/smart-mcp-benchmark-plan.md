@@ -1,6 +1,6 @@
 # smart-mcp: benchmark plan
 
-**Status: proposal. Nothing here has been built or run.**
+**Status: built, not run.** How to use it: [benchmarks/README.md](../benchmarks/README.md).
 
 ## Question
 
@@ -28,7 +28,7 @@ would add half as many runs again, so it waits until the first result is in.
 A made-up local place, built by a script in this repository. Never a real game
 and never published.
 
-- About 40 scripts across the usual services, including one of about 1,500
+- 40 scripts across the usual services, including one of about 1,400
   lines, so finding and reading code costs something.
 - Shared modules used from several scripts, a shop, a round system and some UI.
 - Known bugs placed on purpose for the tasks.
@@ -132,7 +132,7 @@ is run again on both servers.
 
 ## Needs approval
 
-- [ ] Building steps 1 and 2.
+- [x] Building steps 1 and 2.
 - [ ] The pilot: it uses the Claude plan's allowance and takes over Studio while
       it runs.
 - [ ] The 36 runs, once the pilot shows what they use.
