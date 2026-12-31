@@ -1,6 +1,6 @@
 # smart-mcp: benchmark plan
 
-**Status: built, and the pilot is done. The 36 counted runs have not started.** How to use it: [benchmarks/README.md](../benchmarks/README.md).
+**Status: done.** See the [results](smart-mcp-benchmark-results.md). How to use it: [benchmarks/README.md](../benchmarks/README.md).
 
 ## Question
 
@@ -173,4 +173,4 @@ is run again on both servers.
 - [x] Building steps 1 and 2.
 - [x] The pilot: it uses the Claude plan's allowance and takes over Studio while
       it runs.
-- [ ] The 36 runs, once the pilot shows what they use.
+- [x] The 36 runs, once the pilot shows what they use.

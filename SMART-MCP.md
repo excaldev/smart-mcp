@@ -6,7 +6,7 @@ itself based on [boshyxd/robloxstudio-mcp](https://github.com/boshyxd/robloxstud
 
 **Status:** offline tests pass, and so did
 [live tests](docs/smart-mcp-live-test.md) of the Studio and script tools on a
-Baseplate. Not yet benchmarked or timed on a large game.
+Baseplate. Benchmarked on a small made-up game, not on a large one.
 
 ## What it does
 
@@ -116,7 +116,8 @@ has one owner for each job.
 
 ## Baseline for benchmarks
 
-Not run yet. See the [benchmark plan](docs/smart-mcp-benchmark-plan.md).
+Done, and too close to call: smart-mcp cost 9.2% less with every run passing. See the
+[results](docs/smart-mcp-benchmark-results.md) and the [plan](docs/smart-mcp-benchmark-plan.md).
 
 | Run | Server | ROTEX plugin |
 |---|---|---|
