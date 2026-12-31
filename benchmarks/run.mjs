@@ -46,14 +46,16 @@ async function check(studio, task) {
 
 async function connectRotex(studio) {
   let asked = false;
-  for (const deadline = Date.now() + 300_000; Date.now() < deadline; await delay(2000)) {
+  let last;
+  for (const deadline = Date.now() + 900_000; Date.now() < deadline; await delay(2000)) {
     const found = await studio.call('studio_sessions').catch((error) => ({ error: error.message }));
+    last = found.error ?? found.next;
     if (found.sessions?.length === 1) return;
     if (found.sessions?.length > 1) throw new Error('ROTEX is connected to several places. Disconnect the others.');
     if (!asked) console.log('  >> Press Connect in the ROTEX plugin for this place.');
     asked = true;
   }
-  throw new Error('ROTEX was not connected within 5 minutes.');
+  throw new Error(`ROTEX was not connected within 15 minutes. It last said: ${last}`);
 }
 
 function runAgent({ server, prompt, tools, logFile, agent }) {
