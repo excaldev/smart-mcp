@@ -1,6 +1,7 @@
-// node --test benchmarks/summarize.test.mjs
+// node --test benchmarks/benchmark.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { onlyThisPlace } from './studio.mjs';
 import { median, readLog, summarize, verdict } from './summarize.mjs';
 
 const lines = (...events) => events.map((event) => JSON.stringify(event)).join('\n');
@@ -39,4 +40,16 @@ test('totals use the middle run, and uneven sets are not compared', () => {
   assert.match(summarize(even), /\*\*All:\*\* original 3\/3 at \$10\.000, smart-mcp 3\/3 at \$5\.000\. smart-mcp wins/);
   assert.match(summarize(even.slice(1)), /not enough matching runs/);
   assert.match(summarize(even.map((r, i) => (i ? r : { ...r, costUsd: null }))), /No verdict/);
+});
+
+test('a place ROTEX still lists after its window closed does not count as connected', () => {
+  const now = 1_000_000;
+  const openedAt = now - 60_000;
+  const leftOver = { seen_secs_ago: 159 };
+  const live = { seen_secs_ago: 5 };
+  assert.equal(onlyThisPlace([], openedAt, now), false);
+  assert.equal(onlyThisPlace([leftOver], openedAt, now), false);
+  assert.equal(onlyThisPlace([live], openedAt, now), true);
+  // With both listed, the agent would have to choose, so wait for the old one to go.
+  assert.equal(onlyThisPlace([leftOver, live], openedAt, now), false);
 });

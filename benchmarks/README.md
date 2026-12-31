@@ -20,7 +20,7 @@ tasks. The rules are in the [benchmark plan](../docs/smart-mcp-benchmark-plan.md
 | `node benchmarks/run.mjs pilot --yes` | 4 runs, not counted in the result | **Yes** |
 | `node benchmarks/run.mjs full --yes` | 36 runs | **Yes** |
 | `node benchmarks/summarize.mjs benchmarks/local/full` | Prints the result | No |
-| `node --test benchmarks/summarize.test.mjs` | Tests the scoring | No |
+| `node --test benchmarks/benchmark.test.mjs` | Tests the scoring and the ROTEX check | No |
 
 An interrupted set carries on where it stopped. It refuses to continue if the
 code or settings changed, because those runs could not be compared.

@@ -8,9 +8,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildPlace } from './build-place.mjs';
+import { buildPlace, listScripts } from './build-place.mjs';
 import { SOLUTIONS } from './solutions.mjs';
-import { REPO, SERVERS, Studio } from './studio.mjs';
+import { REPO, SERVERS, Studio, onlyThisPlace } from './studio.mjs';
 import { readLog } from './summarize.mjs';
 import { TASKS } from './tasks.mjs';
 
@@ -47,15 +47,23 @@ async function check(studio, task) {
 async function connectRotex(studio) {
   let asked = false;
   let last;
-  for (const deadline = Date.now() + 900_000; Date.now() < deadline; await delay(2000)) {
+  let scripts = 0;
+  for (const deadline = Date.now() + 900_000; Date.now() < deadline; await delay(3000)) {
     const found = await studio.call('studio_sessions').catch((error) => ({ error: error.message }));
     last = found.error ?? found.next;
-    if (found.sessions?.length === 1) return;
-    if (found.sessions?.length > 1) throw new Error('ROTEX is connected to several places. Disconnect the others.');
-    if (!asked) console.log('  >> Press Connect in the ROTEX plugin for this place.');
-    asked = true;
+    const sessions = found.sessions ?? [];
+    if (onlyThisPlace(sessions, studio.openedAt)) {
+      // ROTEX reads the scripts in one by one. Start only when all are there and the count has settled.
+      const { total = 0 } = await studio.call('list_scripts').catch(() => ({}));
+      if (total >= listScripts().length && total === scripts) return;
+      scripts = total;
+      last = `${total} scripts read`;
+    } else if (!asked && !sessions.some((session) => onlyThisPlace([session], studio.openedAt))) {
+      console.log('  >> Press Connect in the ROTEX plugin for this place.');
+      asked = true;
+    }
   }
-  throw new Error(`ROTEX was not connected within 15 minutes. It last said: ${last}`);
+  throw new Error(`ROTEX was not ready within 15 minutes. It last said: ${last}`);
 }
 
 function runAgent({ server, prompt, tools, logFile, agent }) {
@@ -104,6 +112,8 @@ async function runOne(run, folder, agent) {
     // A run that never got going says nothing about the server, so it stops the set and is not counted.
     if (!timedOut && !usage.finished) throw new Error(`The agent did not finish (${usage.ending ?? 'no result'}): ${errors.slice(-500)}`);
     if (usage.serverStatus !== 'connected') throw new Error(`The agent could not reach the MCP server (${usage.serverStatus}).`);
+    // Losing ROTEX part-way is a fault in the set-up, so the run is not counted.
+    if (text.includes('the ROTEX plugin is not connected')) throw new Error('ROTEX lost its connection during the run.');
     log('checking');
     const checks = await check(studio, run.task);
     const passed = !timedOut && usage.ending === 'success' && checks.every((item) => item.ok);

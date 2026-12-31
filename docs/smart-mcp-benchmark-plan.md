@@ -118,6 +118,23 @@ Not counted. One run each, so the costs are not a comparison.
   extra calls waiting. Both servers use the same playtest tool, so this is noise.
   Do the counted runs with other heavy programs closed.
 
+### Discarded first attempt (2026-12-31)
+
+The counted set was stopped after 5 of 36 runs ($0.77), and none of them count.
+The runner had two faults, and both hurt only smart-mcp:
+
+- ROTEX lists a place for about 3 minutes after its window closes. The runner
+  took that for a connection, so run 5 (task 3, smart-mcp) could not edit and
+  failed.
+- The agent could start before ROTEX had read every script. In runs 1 and 4 the
+  first search covered about 10 of 41 scripts.
+
+The other four runs passed. The runner now needs a place seen since the window
+opened, with every script read, and does not count a run that loses ROTEX.
+
+This also shows a real weakness: right after Connect, the script tools give
+partial results without saying so.
+
 ## Reading the result
 
 - Compare the middle (median) run for each task, and show all runs, not only

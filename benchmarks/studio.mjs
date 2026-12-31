@@ -16,6 +16,12 @@ export const SERVERS = {
 
 export const long = (text) => `[==[\n${text}]==]`;
 
+/** True when the only place ROTEX lists is one it has heard from since `openedAt`. */
+export function onlyThisPlace(sessions, openedAt, now = Date.now()) {
+  // ROTEX lists a closed place for a while, so being listed does not mean being connected.
+  return sessions.length === 1 && now - sessions[0].seen_secs_ago * 1000 > openedAt;
+}
+
 export function portInUse(port = PORT) {
   return new Promise((done) => {
     const socket = createConnection({ port, host: '127.0.0.1' });
@@ -36,6 +42,7 @@ export class Studio {
       const open = await studio.instances();
       if (open.length) throw new Error(`Close the place already open in Studio first (${open.join(', ')}).`);
       log('opening Studio');
+      studio.openedAt = Date.now(); // Every earlier test window is closed by now.
       for (let attempt = 1; !studio.launchId; attempt++) {
         try {
           studio.launchId = (await studio.call('manage_instance', {
