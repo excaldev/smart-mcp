@@ -36,10 +36,19 @@ export class Studio {
       const open = await studio.instances();
       if (open.length) throw new Error(`Close the place already open in Studio first (${open.join(', ')}).`);
       log('opening Studio');
-      studio.launchId = (await studio.call('manage_instance', {
-        action: 'launch', source: 'local_file', local_place_file: resolve(placeFile), wait_for_connection: false,
-        timeout_ms: 300_000, // Studio can take well over a minute to start.
-      })).launch_id;
+      for (let attempt = 1; !studio.launchId; attempt++) {
+        try {
+          studio.launchId = (await studio.call('manage_instance', {
+            action: 'launch', source: 'local_file', local_place_file: resolve(placeFile), wait_for_connection: false,
+            timeout_ms: 300_000, // Studio can take well over a minute to start.
+          })).launch_id;
+        } catch (error) {
+          // On a busy computer Studio can start too slowly for the server, which then stops it again.
+          if (attempt === 3 || !/Studio (process identity|identity launcher)/.test(error.message)) throw error;
+          log('Studio was slow to start, trying again');
+          await delay(5000);
+        }
+      }
       const deadline = Date.now() + 300_000;
       while (!studio.id) {
         if (Date.now() > deadline) throw new Error('Studio did not connect within 5 minutes.');
