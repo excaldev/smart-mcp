@@ -84,3 +84,26 @@ not by pressing Ctrl+Z.
   Baseplate has almost no scripts, so large games are still untimed.
 - Use `C:/...` paths for `export_rbxm`. A Git Bash path such as `/c/Users/...`
   creates a `C:\c` folder.
+
+### Built-in script tools
+
+2026-12-31, a new unpublished Baseplate, Studio 0.751. Every script call went
+through smart-mcp; ROTEX's own MCP server was not used.
+
+| Check | Result |
+|---|---|
+| `edit_script` creates a ModuleScript and a Script that requires it | Passed |
+| `list_scripts`, `search_scripts` (`greet\|nothing`), `read_script` | Passed |
+| `edit_script` changes the Script | Passed; Studio holds the new source |
+| Edit with an old hash | Refused with `conflict` |
+| Edit that calls a method Roblox does not have, and one that does not parse | Both refused by validation, with the line and a fix |
+| `validate_code`, `call_sites`, `dependency_map` | Passed |
+| `execute_luau` writes source, then only mentions a source write | Refused, then ran |
+| Playtest | Logged the edited script's output once |
+
+- The first playtest start took longer than the test script allowed for, and the
+  script stopped it early. A clean second start took 13 seconds and passed. When
+  `solo_playtest` returns `pending`, wait with `get_request_status`.
+- A new script could be read about 5 seconds after it was created.
+- Studio updated itself on the first launch, which ended that launch.
+- `studio_connect` was not tested; it needs two places open.
