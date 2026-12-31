@@ -106,7 +106,13 @@ export class Studio {
 
   async close() {
     const target = this.id ? { instance_id: this.id } : this.launchId ? { launch_id: this.launchId } : null;
-    if (target) await this.call('manage_instance', { action: 'close', ...target }).catch((error) => console.error(`Close Studio by hand: ${error.message}`));
+    // Windows can briefly lock the server's record of open Studios, so try a few times.
+    for (let attempt = 1; target; attempt++) {
+      try { await this.call('manage_instance', { action: 'close', ...target }); break; } catch (error) {
+        if (attempt === 5) { console.error(`Close Studio by hand: ${error.message}`); break; }
+        await delay(2000);
+      }
+    }
     await this.client.close().catch(() => {});
     for (let i = 0; i < 20 && await portInUse(); i++) await delay(500);
   }
