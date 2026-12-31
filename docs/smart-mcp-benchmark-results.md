@@ -41,6 +41,9 @@ On every task except the daily reward, the two servers' ranges do not overlap.
 - **Daily reward.** No saving. Smaller tool results were cancelled out by more
   calls.
 
+The settings menu guidance, the script list and the script hashes were changed after
+this run because of it. These results do not include those changes.
+
 ## Limits
 
 - Three repeats, one model, one client and one made-up place of 40 scripts. A

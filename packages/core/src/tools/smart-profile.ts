@@ -122,7 +122,9 @@ export const SMART_INSTRUCTIONS =
   'Scripts: find code with search_scripts and list_scripts, read with read_script, and write with edit_script, which validates first. ' +
   'These tools use ROTEX and need the user to press Connect in its Studio plugin; if they are unavailable, tell the user. ' +
   'execute_luau, set_properties and import_rbxm refuse script source; do not look for a way around that. ' +
-  'Discover instances with search_objects or get_project_structure.';
+  'Find existing instances with search_objects or get_project_structure. ' +
+  'To build new parts or UI, use one execute_luau call that stops if the name is taken, builds, and returns what it made. ' +
+  'Take a screenshot when the look matters, not to confirm properties the call already returned.';
 
 const SCRIPT_CHANGES = `## Script changes
 

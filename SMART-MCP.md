@@ -41,6 +41,13 @@ Removed from the upstream tool set:
 
 Removed tools are neither listed nor callable, over stdio or HTTP.
 
+**Shorter results.** smart-mcp trims what ROTEX returns, to cost less per call:
+
+- `list_scripts` groups scripts by parent and class. On the 41-script benchmark
+  place that is 1,463 characters instead of 4,182.
+- Script hashes are 12 characters instead of 64. smart-mcp keeps the full one and
+  sends that to ROTEX, so the check for a changed script is as strict as before.
+
 **Script source guard.** Three upstream tools could write script source without
 `edit_script` validating it. smart-mcp now handles each one, over stdio and HTTP:
 
@@ -63,6 +70,23 @@ imported file, which can bring in scripts when the package updates. Another MCP
 server on the same port, such as the upstream edition, is not guarded either.
 
 Creating, moving, renaming and deleting script instances is still allowed.
+
+## Compared with Roblox's own Studio MCP
+
+From both tool lists on 2026-12-31. Neither column was tested against the other.
+
+| Only Roblox's has a tool for | Only smart-mcp has a tool for |
+|---|---|
+| Saving the open place | Validating a script before it is written |
+| Generating textures, materials, animations, scenes, procedural models and avatars; rigging and splitting models | Call sites and module dependencies |
+| Seeing, clicking and typing in plugin windows | Playtests with several clients |
+| Searching your own and your group's assets | Breakpoints, script and frame profilers, memory breakdown |
+| Any Open Cloud request | Simulated lag and packet loss |
+| Walking the character to a point | Screenshots across several device sizes in one call |
+| A screenshot from a chosen camera position | Exporting and importing `.rbxm` files |
+| Creator guides and current best practices | Launching and closing Studio, and older place versions |
+
+`execute_luau` can do some of these without a tool of their own, on both sides.
 
 ## Where the changes live
 

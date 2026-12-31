@@ -5,7 +5,7 @@ import type { ToolDefinition } from './definitions.js';
 
 /**
  * smart-mcp's script tools. Each one passes through to the ROTEX installed on
- * this computer; no ROTEX code lives here. Names and arguments must match the
+ * this computer, and RotexLink shortens the results; no ROTEX code lives here. Names and arguments must match the
  * tools `rotex mcp --studio` serves.
  */
 
@@ -27,7 +27,7 @@ function tool(
 }
 
 export const ROTEX_TOOLS: ToolDefinition[] = [
-  tool('list_scripts', 'Use to list scripts with class, line count and size.', {
+  tool('list_scripts', 'Use to list scripts, grouped by parent and class; each is [name, lines, bytes].', {
     paths: { ...PREFIXES, description: 'Only under these dotted prefixes.' },
     exclude: { ...PREFIXES, description: 'Skip these dotted prefixes.' },
     offset: OFFSET,
@@ -99,15 +99,76 @@ export function rotexCommand(env: NodeJS.ProcessEnv = process.env): RotexCommand
   };
 }
 
+type Json = Record<string, unknown>;
+interface ListedScript { path: string[]; class: string; lines: number; bytes: number }
+
+const FULL_HASH = /^[0-9a-f]{64}$/u;
+const SHORT_HASH = /^[0-9a-f]{12}$/u;
+
+/** Lists each parent and class once. A long list otherwise repeats them for every script. */
+function groupScripts(result: Json): Json {
+  const { scripts } = result;
+  const listed = (script: Partial<ListedScript> | null) =>
+    Array.isArray(script?.path) && script.path.length > 0 && typeof script.class === 'string';
+  if (!Array.isArray(scripts) || !scripts.every(listed)) return result;
+  const groups = new Map<string, { in: string[]; class: string; scripts: unknown[][] }>();
+  for (const { path, class: className, lines, bytes } of scripts as ListedScript[]) {
+    const parent = path.slice(0, -1);
+    const key = JSON.stringify([parent, className]);
+    const group = groups.get(key) ?? { in: parent, class: className, scripts: [] };
+    groups.set(key, group);
+    group.scripts.push([path[path.length - 1], lines, bytes]);
+  }
+  return { ...result, scripts: [...groups.values()] };
+}
+
 /** One ROTEX session, started by the first script tool call and restarted if it ends. */
 export class RotexLink {
   private client?: Promise<Client>;
+  /** Short hash to the full one ROTEX gave. The agent writes a hash out for every edit, so it gets a short one. */
+  private readonly hashes = new Map<string, string>();
 
   constructor(private readonly start: RotexCommand = rotexCommand()) {}
 
   async call(name: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+    const sent = typeof args.base_hash === 'string' ? { ...args, base_hash: this.fullHash(args.base_hash) } : args;
     const client = await (this.client ??= this.connect());
-    return client.callTool({ name, arguments: args }, { signal });
+    const result = await client.callTool({ name, arguments: sent }, { signal });
+    const shorten = (body: unknown) => this.shortenHashes(name === 'list_scripts' ? groupScripts(body as Json) : body);
+    return {
+      ...result,
+      ...(result.structuredContent ? { structuredContent: shorten(result.structuredContent) } : {}),
+      content: result.content.map((part) => {
+        if (part.type !== 'text') return part;
+        try {
+          const body: unknown = JSON.parse(part.text);
+          return body && typeof body === 'object' ? { ...part, text: JSON.stringify(shorten(body)) } : part;
+        } catch {
+          return part;
+        }
+      }),
+    };
+  }
+
+  /** ROTEX always compares the full hash, so a short one never weakens its check for a changed script. */
+  private fullHash(hash: string): string {
+    if (!SHORT_HASH.test(hash)) return hash;
+    const full = this.hashes.get(hash);
+    if (!full) throw new Error('Unknown base_hash; nothing was changed. Read the script again with read_script and use its hash.');
+    return full;
+  }
+
+  private shortenHashes(value: unknown): unknown {
+    if (Array.isArray(value)) return value.map((item) => this.shortenHashes(item));
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => {
+      if (!key.endsWith('hash') || typeof item !== 'string' || !FULL_HASH.test(item)) return [key, this.shortenHashes(item)];
+      const short = item.slice(0, 12);
+      const known = this.hashes.get(short);
+      if (known && known !== item) return [key, item];
+      this.hashes.set(short, item);
+      return [key, short];
+    }));
   }
 
   async close(): Promise<void> {
