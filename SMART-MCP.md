@@ -116,6 +116,8 @@ has one owner for each job.
 
 ## Baseline for benchmarks
 
+Not run yet. See the [benchmark plan](docs/smart-mcp-benchmark-plan.md).
+
 | Run | Server | ROTEX plugin |
 |---|---|---|
 | Baseline | `packages/robloxstudio-mcp/dist/index.js` | not connected |
