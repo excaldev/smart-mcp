@@ -27,7 +27,7 @@ export {
   getReadOnlyTools,
 } from './tools/definitions.js';
 export type { ToolDefinition, ToolCategory } from './tools/definitions.js';
-export { SMART_INSTRUCTIONS, SmartStudioTools, getSmartTools, smartToolGuide } from './tools/smart-profile.js';
+export { SMART_INSTRUCTIONS, SMART_TOOL_HANDLERS, SmartStudioTools, getSmartTools, smartToolGuide } from './tools/smart-profile.js';
 export { OpenCloudClient } from './opencloud-client.js';
 export {
   configurePluginAssetForPort,

@@ -48,6 +48,7 @@ interface StreamableHttpConfig {
   name: string;
   version: string;
   tools: ToolDefinition[];
+  toolHandlers?: Record<string, ToolHandler>;
   instructions?: string;
   toolGuide?: string;
 }
@@ -1079,7 +1080,7 @@ export function createHttpServer(tools: RobloxStudioTools, bridge: BridgeService
         getTools: () => tools,
         allowedTools,
         invoke: async (currentTools, name, args, context) => {
-          const handler = TOOL_HANDLERS[name];
+          const handler = TOOL_HANDLERS[name] ?? serverConfig.toolHandlers?.[name];
           if (!handler) throw new Error(`Unknown tool: ${name}`);
           return handler(currentTools, args, context);
         },
@@ -1100,7 +1101,7 @@ export function createHttpServer(tools: RobloxStudioTools, bridge: BridgeService
   });
 
   // Register /mcp/* routes dynamically based on allowedTools
-  for (const [toolName, handler] of Object.entries(TOOL_HANDLERS)) {
+  for (const [toolName, handler] of Object.entries({ ...TOOL_HANDLERS, ...serverConfig?.toolHandlers })) {
     if (allowedTools && !allowedTools.has(toolName)) continue;
 
     app.post(`/mcp/${toolName}`, async (req, res) => {

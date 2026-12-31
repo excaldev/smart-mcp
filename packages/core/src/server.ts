@@ -6,7 +6,7 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { format } from 'node:util';
 import { createHttpServer, listenWithRetry, TOOL_HANDLERS } from './http-server.js';
-import type { HttpSecurityOptions, RobloxStudioHttpApp } from './http-server.js';
+import type { HttpSecurityOptions, RobloxStudioHttpApp, ToolHandler } from './http-server.js';
 import { resolveAuthToken } from './auth.js';
 import { RobloxStudioTools } from './tools/index.js';
 import { BridgeService, isRuntimeRole } from './bridge-service.js';
@@ -25,6 +25,8 @@ export interface ServerConfig {
   name: string;
   version: string;
   tools: ToolDefinition[];
+  /** Handlers for tools only this edition has. */
+  toolHandlers?: Record<string, ToolHandler>;
   instructions?: string;
   toolGuide?: string;
   /** Builds the tool implementation; defaults to RobloxStudioTools. */
@@ -221,7 +223,7 @@ export class RobloxStudioMCPServer {
         compact: this.config.compact,
         deferTools: this.config.deferTools,
         invoke: async (tools, name, args, invocation) => {
-          const handler = TOOL_HANDLERS[name];
+          const handler = TOOL_HANDLERS[name] ?? this.config.toolHandlers?.[name];
           if (!handler) throw new Error(`Unknown tool: ${name}`);
           return handler(tools, args, invocation);
         },

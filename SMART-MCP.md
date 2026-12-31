@@ -1,33 +1,49 @@
 # smart-mcp
 
-Roblox Studio control for AI agents, built to run beside ROTEX. A fork of
+Roblox Studio control for AI agents, with ROTEX's script tools built in. A fork of
 [Chrrxs/robloxstudio-mcp](https://github.com/Chrrxs/robloxstudio-mcp) (MIT),
 itself based on [boshyxd/robloxstudio-mcp](https://github.com/boshyxd/robloxstudio-mcp).
 
 **Status:** offline tests pass, and so did the
-[first live test](docs/smart-mcp-live-test.md) on a Baseplate. Not yet
-benchmarked or timed on a large game.
+[first live test](docs/smart-mcp-live-test.md) on a Baseplate. The built-in
+script tools came later and have not been live-tested. Not yet benchmarked or
+timed on a large game.
 
-## Who does what
+## What it does
 
-| Job | Owner |
+| Job | Tools |
 |---|---|
-| Find, read and edit scripts; validation; library context | ROTEX |
-| Instances, properties, `execute_luau`, playtests, runtime eval, logs, input, capture, profiling, Creator Store assets, uploads | smart-mcp |
-| Developer products, game passes, experience settings | Neither; use the upstream edition |
+| Find, read, edit and validate scripts; call sites; dependencies | The script tools below, through ROTEX |
+| Instances, properties, `execute_luau`, playtests, runtime eval, logs, input, capture, profiling, Creator Store assets, uploads | Upstream's tools |
+| Developer products, game passes, experience settings | None; use the upstream edition |
+
+**Script tools:** `list_scripts`, `search_scripts`, `read_script`, `edit_script`,
+`validate_code`, `call_sites`, `dependency_map`, `studio_sessions`,
+`studio_connect`.
+
+smart-mcp passes each call to the ROTEX installed on the same computer. ROTEX is
+a separate program and none of its code is in this repository. That means:
+
+- ROTEX must be installed. smart-mcp looks for `ROTEX_BIN`, then
+  `%LOCALAPPDATA%\ROTEX\rotex.exe`, then `rotex` on `PATH`, and starts it on the
+  first script call. Without ROTEX, every other tool still works.
+- Press Connect in the ROTEX plugin for the place, as well as connecting the
+  smart-mcp plugin. With several places open, make sure both use the same one.
+- ROTEX's own MCP server is unchanged and still has its library and component
+  tools. Turn it off in the client for sessions that only need smart-mcp, or the
+  agent pays for the script tools twice.
 
 Removed from the upstream tool set:
 
-- **Owned by ROTEX:** `get_script_source`, `set_script_source`,
+- **Replaced by the script tools:** `get_script_source`, `set_script_source`,
   `edit_script_lines`, `insert_script_lines`, `delete_script_lines`,
   `grep_scripts`, `find_and_replace_in_scripts`
 - **Change live products or settings:** `manage_monetization`, `manage_experience`
 
-Removed tools are neither listed nor callable, over stdio or HTTP. The server's
-instructions and tool guide point to ROTEX instead.
+Removed tools are neither listed nor callable, over stdio or HTTP.
 
-**Script source guard.** Three remaining tools could write script source without
-ROTEX validating it. smart-mcp now handles each one, over stdio and HTTP:
+**Script source guard.** Three upstream tools could write script source without
+`edit_script` validating it. smart-mcp now handles each one, over stdio and HTTP:
 
 | Tool | What happens |
 |---|---|
@@ -53,14 +69,15 @@ Creating, moving, renaming and deleting script instances is still allowed.
 
 | Path | Purpose |
 |---|---|
-| `packages/core/src/tools/smart-profile.ts` | Every tool and guidance difference, and the server half of the source guard |
+| `packages/core/src/tools/smart-profile.ts` | Tool and guidance differences, and the server half of the source guard |
+| `packages/core/src/tools/rotex-link.ts` | The script tools and the connection to ROTEX |
 | `studio-plugin/src/modules/SourceWatch.ts`, `handlers/SourceGuardHandlers.ts` | Compare script source before and after `execute_luau` |
 | `packages/core/src/__tests__/smart-profile.test.ts` | Checks the removed tools stay hidden and refused |
 | `packages/core/src/__tests__/smart-source-guard.test.ts` | Checks the source guard, and that upstream requests are unchanged |
 | `packages/smart-mcp/` | The server entry point |
 
-The core gained three optional settings: `instructions`, `toolGuide` and
-`createTools`. The plugin gained one endpoint and one request flag that only
+The core gained four optional settings: `instructions`, `toolGuide`,
+`createTools` and `toolHandlers`. The plugin gained one endpoint and one request flag that only
 smart-mcp uses. The upstream editions send the same requests as before, so they
 can serve as the baseline.
 
@@ -96,14 +113,16 @@ Client entry (use the full path to your checkout):
 ```
 
 Run Roblox's own Studio MCP or smart-mcp for a session, not both, so the agent
-has one owner for each job. ROTEX uses its own plugin and port and stays enabled.
+has one owner for each job.
 
 ## Baseline for benchmarks
 
-| Run | Server | ROTEX |
+| Run | Server | ROTEX plugin |
 |---|---|---|
-| Baseline | `packages/robloxstudio-mcp/dist/index.js` | off |
-| smart-mcp | `packages/smart-mcp/dist/index.js` | on |
+| Baseline | `packages/robloxstudio-mcp/dist/index.js` | not connected |
+| smart-mcp | `packages/smart-mcp/dist/index.js` | connected |
+
+Keep ROTEX's own MCP server off in the client for both runs.
 
 Run them one at a time. Both use port 58741, and a second server forwards to
 whichever started first.
@@ -117,4 +136,4 @@ git merge upstream/main
 
 Keep the version in `packages/smart-mcp/package.json` equal to the core version:
 the Studio plugin must match its server. Run the tests after each merge, and
-check whether any new upstream tool overlaps with ROTEX.
+check whether any new upstream tool overlaps with the script tools.

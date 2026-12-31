@@ -84,6 +84,8 @@ const COMMON_TOOLS = new Set([
   'insert_script_lines', 'delete_script_lines', 'set_properties', 'selection',
   'execute_luau', 'solo_playtest', 'eval_server_runtime', 'eval_client_runtime',
   'get_runtime_logs', 'capture_screenshot', 'get_roblox_docs',
+  // smart-mcp's replacements for the script tools above.
+  'list_scripts', 'search_scripts', 'read_script', 'edit_script',
 ]);
 
 // These remain in the inspector catalog because they do not mutate the

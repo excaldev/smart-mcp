@@ -36,8 +36,8 @@ describe('script source guard in the server', () => {
 
   test.each(['Source', 'source', 'LinkedSource', 'Source\0'])('set_properties refuses %j and writes nothing', async (name) => {
     const { tools, send } = setup(SmartStudioTools);
-    await expect(tools.setProperties('game.Workspace.S', { Name: 'x', [name]: 'print(1)' })).rejects.toThrow('ROTEX');
-    await expect(tools.setProperties('game.Workspace.S', { [name]: '' }, undefined, undefined, { atomic: true })).rejects.toThrow('ROTEX');
+    await expect(tools.setProperties('game.Workspace.S', { Name: 'x', [name]: 'print(1)' })).rejects.toThrow('edit_script');
+    await expect(tools.setProperties('game.Workspace.S', { [name]: '' }, undefined, undefined, { atomic: true })).rejects.toThrow('edit_script');
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -92,7 +92,7 @@ describe('script source guard in the server', () => {
     const changes = [{ path: 'game.Workspace.S', change: 'edited' }];
     const { tools } = setup(SmartStudioTools, { success: true, sourceCheck: { total: 1, changes } });
     const result = text(await tools.executeLuau('s["Sou" .. "rce"] = "x"'));
-    expect(result.sourceWarning).toContain('without ROTEX validation');
+    expect(result.sourceWarning).toContain('without validation');
     expect(result.sourceChanges).toEqual(changes);
   });
 
